@@ -9,16 +9,45 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using MySql.Data.MySqlClient;
 
 namespace Actividad_5
 {
     public partial class Form1 : Form
     {
+        string SQLConectkon ="Server = 127.0.0.1; Port=3306; Database=programacion; Uid=root; Pwd=domicilio2104;";
         public Form1()
-        {
+        {   
             InitializeComponent();
-       
+            txtEdad.TextChanged += ValidarEdad;
+            txtApellidos.TextChanged += ValidarApellidos;
+            txtNombre.TextChanged += ValidarNombre;
+            txtEstatura.TextChanged += ValidarEstatura;
+            txtTelefono.Leave += ValidarTelefono;
+        }
+            private void InsertarRegistros(string nombre, string apellidos, int edad, float estatura, string telefono, string genero)
+        {
+            using (MySqlConnection conectar = new MySqlConnection(SQLConectkon))
+            { conectar.Open();
+                string InsertQuery = "INSERT INTO registros (nombres, apellidos, telefono, estatura, edad, genero) VALUES (@nombres, @apellidos, @telefono, @estatura, @edad, @genero)";
+                using (MySqlCommand comando = new MySqlCommand(InsertQuery, conectar))
+                {
+                    comando.Parameters.AddWithValue("@nombres", nombre);
+                    comando.Parameters.AddWithValue("@apellidos", apellidos);
+                    comando.Parameters.AddWithValue("@telefono", telefono);
+                    comando.Parameters.AddWithValue("@estatura", estatura);
+                    comando.Parameters.AddWithValue("@edad", edad);
+                    comando.Parameters.AddWithValue("@genero", genero);
+                    comando.ExecuteNonQuery();
+                }
+            }
+        }
 
+
+
+        private void TxtApellidos_TextChanged(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
         }
 
         private void label2_Click(object sender, EventArgs e)
@@ -52,7 +81,7 @@ namespace Actividad_5
                            $"Telefono: {telefono}\r\n" +
                            $"Genero: {genero}";
 
-            string rutaArchivo = @"C:\Users\ygbal\Documents\3M_DAtos_20261102.txt";
+            string rutaArchivo = @"C:\Users\carol\Desktop\miguel\programacion avanzada\3N-MiguelRuiz-Backup.txt";
 
             bool archivoExiste = File.Exists(rutaArchivo);
 
@@ -67,9 +96,61 @@ namespace Actividad_5
             }
 
             MessageBox.Show("Datos Guardados Correctamente:\r\n" + datos,
-                "Información - Actividad 04 Vr. 0002",
+                "Información - Actividad 07 Vr. 0003",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
+        }
+        private void ValidarNombre(object sender, EventArgs e)
+        {
+            TextBox cajaNombre = (TextBox)sender;
+            if (!EsTextoValido(cajaNombre.Text))
+            {
+                MessageBox.Show("Ingrese valores correctos para el Nombre",
+                "Error Nombre", MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                cajaNombre.Clear();
+            }
+        }
+
+        private void ValidarApellidos(object sender, EventArgs e)
+        {
+            TextBox cajaApellidos = (TextBox)sender;
+            if (!EsTextoValido(cajaApellidos.Text))
+            {
+                MessageBox.Show("Ingrese valores correctos para el apellido",
+                "Error Apellido", MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                cajaApellidos.Clear();
+            }
+        }
+        private void ValidarEdad(object sender, EventArgs e)
+        {
+            TextBox textboxEdad = (TextBox)sender;
+            if (!EsEnteroValido(textboxEdad.Text))
+            {
+                MessageBox.Show("Ingrese valores correctos para la edad",
+                "Error edad", MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                textboxEdad.Clear();
+            }
+        }
+        private void ValidarEstatura(object sender, EventArgs e)
+        {
+            TextBox textBoxEstatura = (TextBox)sender;
+            if (!EsFlotanteValido(textBoxEstatura.Text))
+            {
+                MessageBox.Show("Ingrese valores correctos para la estatura",
+                "Error Estatura", MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+                textBoxEstatura.Clear();
+            }
+
+        }
+
+        private bool EsFlotanteValido(string valor)
+        {
+            float resultado;
+            return float.TryParse(valor, out resultado);
         }
 
         private void txtNombre_TextChanged(object sender, EventArgs e)
@@ -107,6 +188,7 @@ namespace Actividad_5
         
         }
 
+
         private void txtApellidos_TextChanged(object sender, EventArgs e)
         {
             TextBox cajaApellidos = (TextBox)sender;
@@ -119,6 +201,26 @@ namespace Actividad_5
                     MessageBoxIcon.Error);
 
                 cajaApellidos.Clear();
+            }
+        }
+        private void ValidarTelefono(object sender, EventArgs e)
+        {
+            TextBox textBox = (TextBox)sender;
+            string input = textBox.Text;
+            if (input.Length > 10)
+            {
+                if (!EsEnteroValidoDe10Digitos(input))
+                {
+                    textBox.BackColor = Color.Red;
+                }
+            }
+            else if (!EsEnteroValidoDe10Digitos(input))
+            {
+                textBox.BackColor = Color.Yellow;
+            }
+            else
+            {
+                textBox.BackColor = Color.SeaGreen;
             }
         }
 
